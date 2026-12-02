@@ -3,6 +3,7 @@
    Source : ageroute.ci (contenus publics), réécrits pour le web.
    ========================================================================= */
 import { img } from './img'
+import { locale } from '../i18n'
 
 const slideVoirie = img('slide-voirie.jpg')
 const slideJacqueville = img('slide-pont-jacqueville.jpg')
@@ -21,8 +22,16 @@ const imgTravauxReseau = img('travaux-reseau.jpg', 'slide-voirie.jpg')
 const imgSeminaire = img('seminaire.jpg', 'slide-pont-hkb.jpg')
 const qhseBanner = img('qhse-banner.jpg')
 
-export { projects, projectCategories } from './projects'
+export {
+  projects,
+  projectTypes,
+  projectFamilies,
+  projectStatuses,
+  projectRegions,
+  projectYears,
+} from './projects'
 export { news, newsCategories, videos, events } from './news'
+export { roadSections, sectionKinds, sectionStates } from './geo'
 
 /* ---------------------------------------------------------------- Identité */
 export const company = {
@@ -62,82 +71,103 @@ export const externalLinks = {
   legacy: 'https://ageroute.ci',
 }
 
-/* ---------------------------------------------------------------- Navigation */
+/* ---------------------------------------------------------------- Navigation
+   Arborescence du cahier des charges (§4) : Accueil, À propos, Réseau routier,
+   Projets, Réalisations, Appels d'offres, Actualités & Médiathèque, Archives,
+   Contact. Les libellés { fr, en } sont résolus par tx(). */
 export const nav = [
   {
-    id: 'agence',
-    label: 'L’agence',
+    id: 'apropos',
+    label: { fr: 'À propos', en: 'About us' },
     children: [
-      { label: 'Présentation', to: '/agence', icon: 'Buildings', desc: 'Statut, missions et historique' },
-      { label: 'Mot du Directeur Général', to: '/agence/mot-du-directeur-general', icon: 'Quotes', desc: 'Notre profession de foi' },
-      { label: 'Représentations', to: '/agence/representations', icon: 'MapTrifold', desc: 'Sept directions territoriales' },
-      { label: 'Prestations et conseils', to: '/agence/conseils', icon: 'Handshake', desc: 'Collectivités et institutions africaines' },
+      { label: { fr: 'Présentation', en: 'Overview' }, to: '/agence', icon: 'Buildings', desc: { fr: 'Statut, historique et QHSE', en: 'Status, history and QHSE' } },
+      { label: { fr: 'Missions', en: 'Missions' }, to: '/agence#missions', icon: 'Strategy', desc: { fr: 'Cinq missions au service de la route', en: 'Five missions for the road network' } },
+      { label: { fr: 'Organisation', en: 'Organisation' }, to: '/agence/organisation', icon: 'TreeStructure', desc: { fr: 'Gouvernance et directions', en: 'Governance and management' } },
+      { label: { fr: 'Mot du Directeur Général', en: 'Message from the Director General' }, to: '/agence/mot-du-directeur-general', icon: 'Quotes', desc: { fr: 'Notre profession de foi', en: 'Our statement of purpose' } },
+      { label: { fr: 'Représentations', en: 'Regional offices' }, to: '/agence/representations', icon: 'MapTrifold', desc: { fr: 'Sept directions territoriales', en: 'Seven regional directorates' } },
+      { label: { fr: 'Prestations et conseils', en: 'Advisory services' }, to: '/agence/conseils', icon: 'Handshake', desc: { fr: 'Collectivités et institutions africaines', en: 'Local authorities and African institutions' } },
     ],
   },
   {
     id: 'reseau',
-    label: 'Réseau routier',
+    label: { fr: 'Réseau routier', en: 'Road network' },
     children: [
-      { label: 'Le réseau en chiffres', to: '/reseau', icon: 'RoadHorizon', desc: 'Étendue, classes et ouvrages' },
-      { label: 'Programmation des travaux', to: '/reseau#programmation', icon: 'CalendarCheck', desc: 'Étude de gestion du réseau' },
-      { label: 'Signalisation et feux', to: '/reseau#signalisation', icon: 'TrafficSignal', desc: 'Plus de 457 carrefours équipés' },
-      { label: 'Banque de données routières', to: '/reseau#banque-de-donnees', icon: 'Database', desc: 'L’outil de pilotage du réseau' },
-      { label: 'Sensibilisation', to: '/sensibilisation', icon: 'Megaphone', desc: 'La route, un bien commun' },
-      { label: 'SIG AGEROUTE', href: 'https://ageroute.ci/ageroute-sig', icon: 'GlobeHemisphereWest', desc: 'Cartographie interactive' },
+      { label: { fr: 'Le réseau en chiffres', en: 'The network in figures' }, to: '/reseau', icon: 'ChartLineUp', desc: { fr: 'Étendue, classes et ouvrages', en: 'Length, classes and structures' } },
+      { label: { fr: 'Carte interactive', en: 'Interactive map' }, to: '/reseau#carte', icon: 'MapTrifold', desc: { fr: 'Fiches détaillées par tronçon', en: 'Detailed sheet for each section' } },
+      { label: { fr: 'Routes revêtues', en: 'Paved roads' }, to: '/reseau#routes-revetues', icon: 'RoadHorizon', desc: { fr: '7 500 km de routes bitumées', en: '7,500 km of paved roads' } },
+      { label: { fr: 'Routes en terre', en: 'Earth roads' }, to: '/reseau#routes-en-terre', icon: 'Path', desc: { fr: '74 500 km de routes et pistes', en: '74,500 km of roads and tracks' } },
+      { label: { fr: 'Feux tricolores', en: 'Traffic lights' }, to: '/reseau#feux-tricolores', icon: 'TrafficSignal', desc: { fr: 'Plus de 457 carrefours équipés', en: 'Over 457 equipped junctions' } },
+      { label: { fr: 'Programmation des travaux', en: 'Works programming' }, to: '/reseau#programmation', icon: 'CalendarCheck', desc: { fr: 'Étude de gestion du réseau', en: 'Network management study' } },
+      { label: { fr: 'Banque de données routières', en: 'Road database' }, to: '/reseau#banque-de-donnees', icon: 'Database', desc: { fr: 'L’outil de pilotage du réseau', en: 'The network management tool' } },
+      { label: { fr: 'Sensibilisation', en: 'Public awareness' }, to: '/sensibilisation', icon: 'Megaphone', desc: { fr: 'La route, un bien commun', en: 'Roads are a common good' } },
+      { label: { fr: 'SIG AGEROUTE', en: 'AGEROUTE GIS' }, href: 'https://ageroute.ci/ageroute-sig', icon: 'GlobeHemisphereWest', desc: { fr: 'Système d’information géographique', en: 'Geographic information system' } },
     ],
   },
   {
     id: 'projets',
-    label: 'Projets',
+    label: { fr: 'Projets', en: 'Projects' },
     children: [
-      { label: 'Tous les projets', to: '/projets', icon: 'Crane', desc: 'Chantiers en cours et livrés' },
-      { label: 'Réalisations', to: '/projets?filtre=realisations', icon: 'CheckCircle', desc: 'Ouvrages mis en service' },
-      { label: 'Ponts', to: '/projets?filtre=ponts', icon: 'Bridge', desc: 'Franchir lagunes et fleuves' },
-      { label: 'Échangeurs', to: '/projets?filtre=echangeurs', icon: 'Path', desc: 'Fluidifier les carrefours' },
-      { label: 'Routes urbaines et interurbaines', to: '/projets?filtre=routes', icon: 'RoadHorizon', desc: 'Voiries, autoroutes et routes' },
+      { label: { fr: 'Suivi des travaux', en: 'Works monitoring' }, to: '/projets', icon: 'Crane', desc: { fr: 'Chantiers en cours et avancement', en: 'Ongoing works and progress' } },
+      { label: { fr: 'Photogrammétrie', en: 'Photogrammetry' }, to: '/projets#photogrammetrie', icon: 'Drone', desc: { fr: 'Relevés aériens et modèles 3D', en: 'Aerial surveys and 3D models' } },
+      { label: { fr: 'Orthophotographie', en: 'Orthophotography' }, to: '/projets#orthophotographie', icon: 'Images', desc: { fr: 'Images géoréférencées des chantiers', en: 'Georeferenced imagery of sites' } },
     ],
   },
-  { id: 'ao', label: 'Appels d’offres', to: '/appels-d-offres' },
+  {
+    id: 'realisations',
+    label: { fr: 'Réalisations', en: 'Achievements' },
+    children: [
+      { label: { fr: 'Toutes les réalisations', en: 'All achievements' }, to: '/realisations', icon: 'CheckCircle', desc: { fr: 'Ouvrages mis en service', en: 'Infrastructure in service' } },
+      { label: { fr: 'Routes', en: 'Roads' }, to: '/realisations?famille=routes', icon: 'RoadHorizon', desc: { fr: 'Autoroutes et routes interurbaines', en: 'Motorways and intercity roads' } },
+      { label: { fr: 'Ouvrages', en: 'Structures' }, to: '/realisations?famille=ouvrages', icon: 'Bridge', desc: { fr: 'Ponts et échangeurs', en: 'Bridges and interchanges' } },
+      { label: { fr: 'Voirie', en: 'Urban roads' }, to: '/realisations?famille=voirie', icon: 'Buildings', desc: { fr: 'Voiries urbaines et traversées', en: 'Urban streets and through roads' } },
+    ],
+  },
+  { id: 'ao', label: { fr: 'Appels d’offres', en: 'Tenders' }, to: '/appels-d-offres' },
   {
     id: 'actualites',
-    label: 'Actualités',
+    label: { fr: 'Actualités', en: 'News' },
     children: [
-      { label: 'Toutes les actualités', to: '/actualites', icon: 'Newspaper', desc: 'News et communiqués' },
-      { label: 'Vie de l’entreprise', to: '/actualites?filtre=vie', icon: 'UsersThree', desc: 'Sécurité, équipes, événements' },
-      { label: 'Événements', to: '/actualites#evenements', icon: 'CalendarBlank', desc: 'Salons, certifications, rencontres' },
-      { label: 'Vidéos', to: '/actualites#videos', icon: 'VideoCamera', desc: 'AGEROUTE Impact et reportages' },
-      { label: 'Documentation', to: '/documentation', icon: 'FileText', desc: 'Rapports, règlements, QHSE' },
+      { label: { fr: 'Actualités', en: 'News' }, to: '/actualites', icon: 'Newspaper', desc: { fr: 'News, chantiers et communiqués', en: 'News, works and press releases' } },
+      { label: { fr: 'Événements', en: 'Events' }, to: '/actualites#evenements', icon: 'CalendarBlank', desc: { fr: 'Salons, certifications, rencontres', en: 'Fairs, certifications, meetings' } },
+      { label: { fr: 'Photothèque', en: 'Photo library' }, to: '/mediatheque#phototheque', icon: 'Images', desc: { fr: 'Albums photo des ouvrages', en: 'Photo albums of our projects' } },
+      { label: { fr: 'Vidéos', en: 'Videos' }, to: '/mediatheque#videos', icon: 'VideoCamera', desc: { fr: 'AGEROUTE Impact et reportages', en: 'AGEROUTE Impact and reports' } },
+      { label: { fr: 'Publications', en: 'Publications' }, to: '/documentation', icon: 'FileText', desc: { fr: 'Rapports, règlements, QHSE', en: 'Reports, regulations, QHSE' } },
+      { label: { fr: 'S’abonner aux alertes', en: 'Subscribe to alerts' }, to: '/alertes', icon: 'BellRinging', desc: { fr: 'Appels d’offres et actualités', en: 'Tenders and news' } },
     ],
   },
-  { id: 'contact', label: 'Contact', to: '/contact' },
+  { id: 'archives', label: { fr: 'Archives', en: 'Archives' }, to: '/archives' },
+  { id: 'contact', label: { fr: 'Contact', en: 'Contact' }, to: '/contact' },
 ]
 
 export const footerNav = [
   {
-    title: 'L’agence',
+    title: { fr: 'À propos', en: 'About us' },
     links: [
-      { label: 'Présentation', to: '/agence' },
-      { label: 'Mot du Directeur Général', to: '/agence/mot-du-directeur-general' },
-      { label: 'Représentations', to: '/agence/representations' },
-      { label: 'Prestations et conseils', to: '/agence/conseils' },
+      { label: { fr: 'Présentation', en: 'Overview' }, to: '/agence' },
+      { label: { fr: 'Organisation', en: 'Organisation' }, to: '/agence/organisation' },
+      { label: { fr: 'Mot du Directeur Général', en: 'Message from the DG' }, to: '/agence/mot-du-directeur-general' },
+      { label: { fr: 'Représentations', en: 'Regional offices' }, to: '/agence/representations' },
+      { label: { fr: 'Prestations et conseils', en: 'Advisory services' }, to: '/agence/conseils' },
     ],
   },
   {
-    title: 'Nos activités',
+    title: { fr: 'Nos activités', en: 'Our activities' },
     links: [
-      { label: 'Réseau routier', to: '/reseau' },
-      { label: 'Projets et réalisations', to: '/projets' },
-      { label: 'Appels d’offres', to: '/appels-d-offres' },
-      { label: 'Sensibilisation', to: '/sensibilisation' },
+      { label: { fr: 'Réseau routier', en: 'Road network' }, to: '/reseau' },
+      { label: { fr: 'Carte interactive', en: 'Interactive map' }, to: '/reseau#carte' },
+      { label: { fr: 'Projets', en: 'Projects' }, to: '/projets' },
+      { label: { fr: 'Réalisations', en: 'Achievements' }, to: '/realisations' },
+      { label: { fr: 'Appels d’offres', en: 'Tenders' }, to: '/appels-d-offres' },
     ],
   },
   {
-    title: 'Médias',
+    title: { fr: 'Médias', en: 'Media' },
     links: [
-      { label: 'Actualités', to: '/actualites' },
-      { label: 'Documentation', to: '/documentation' },
-      { label: 'Chaîne YouTube', href: 'https://www.youtube.com/channel/UC70YPyU-rgM2qIAr8vmliPg' },
-      { label: 'SIG AGEROUTE', href: 'https://ageroute.ci/ageroute-sig' },
+      { label: { fr: 'Actualités', en: 'News' }, to: '/actualites' },
+      { label: { fr: 'Médiathèque', en: 'Media library' }, to: '/mediatheque' },
+      { label: { fr: 'Publications', en: 'Publications' }, to: '/documentation' },
+      { label: { fr: 'Archives', en: 'Archives' }, to: '/archives' },
+      { label: { fr: 'SIG AGEROUTE', en: 'AGEROUTE GIS' }, href: 'https://ageroute.ci/ageroute-sig' },
     ],
   },
 ]
@@ -235,7 +265,7 @@ export const missions = [
     icon: 'Binoculars',
     title: 'Surveillance du réseau',
     text: 'Inspections et relevés de dégradations pour suivre l’état des routes en terre et revêtues.',
-    to: '/reseau#etat',
+    to: '/reseau#routes-revetues',
   },
   {
     icon: 'CalendarCheck',
@@ -301,13 +331,13 @@ export const services = [
     title: 'État du réseau',
     text: 'Des relevés de dégradations effectués sur les routes en terre et revêtues.',
     image: imgReseau,
-    to: '/reseau#etat',
+    to: '/reseau#routes-revetues',
   },
   {
     title: 'Signalisation routière',
     text: 'La gestion, la maintenance et l’extension des feux tricolores.',
     image: imgSignalisation,
-    to: '/reseau#signalisation',
+    to: '/reseau#feux-tricolores',
   },
   {
     title: 'Programmation des travaux',
@@ -387,6 +417,38 @@ export const agency = {
       text: 'Bilan du Plan stratégique et opérationnel 2023 à 2025 et élection de M. Ibrahiman Berté à la présidence du Conseil d’Administration.',
     },
   ],
+}
+
+/* ---------------------------------------------------------------- Organisation */
+export const governance = {
+  lead: 'Société d’État, l’AGEROUTE est administrée par un Conseil d’Administration et dirigée par un Directeur Général, sous la double tutelle technique et financière de l’État.',
+  shareholder: {
+    title: 'État de Côte d’Ivoire',
+    text: 'Actionnaire unique : capital de 300 000 000 F CFA, entièrement détenu par l’État.',
+  },
+  board: {
+    title: 'Conseil d’Administration',
+    president: 'M. Ibrahiman Berté',
+    role: 'Président du Conseil d’Administration',
+    since: '2026-04-22',
+    text: 'Il fixe les orientations de l’Agence et contrôle sa gestion. Il réunit des administrateurs représentant l’État, notamment la Présidence de la République et la Primature.',
+    news: 'ibrahiman-berte-elu-pca',
+  },
+  management: {
+    title: 'Direction Générale',
+    text: 'Le Directeur Général conduit la stratégie et la gestion de l’Agence. Il s’appuie sur un Comité de Direction qui réunit les responsables des directions de l’AGEROUTE.',
+  },
+  partner: {
+    title: 'Fonds d’Entretien Routier (FER)',
+    text: 'Créé en 2001 en même temps que l’AGEROUTE, le FER garantit les ressources de l’entretien routier. L’AGEROUTE programme, conduit et contrôle les travaux.',
+    href: 'http://fer-ci.org/',
+  },
+  conseils: {
+    title: 'AGEROUTE Conseils',
+    text: 'Organe dédié à l’assistance à la maîtrise d’ouvrage, créé en 2006, au service des collectivités et des institutions africaines.',
+  },
+  // Organigramme détaillé (PDF) : renseigner l'URL pour afficher le bouton de téléchargement.
+  chartPdf: null,
 }
 
 export const representations = {
@@ -903,15 +965,21 @@ export const partners = [
 /* ---------------------------------------------------------------- Divers */
 export const coverImages = {
   agence: slideHkb,
+  organisation: imgSeminaire,
   reseau: imgTravauxReseau,
   projets: slideBassam,
+  realisations: slideJacqueville,
   appels: slideVoirie,
   actualites: slideJacqueville,
+  mediatheque: slideHkb,
+  archives: imgReseau,
   documentation: imgBanque,
   contact: slideRoadtrip,
   sensibilisation: imgSeminaire,
   conseils: slideHkb,
+  recherche: slideRoadtrip,
+  alertes: slideVoirie,
 }
 
 export const formatDate = (iso, opts = { day: 'numeric', month: 'long', year: 'numeric' }) =>
-  iso ? new Intl.DateTimeFormat('fr-FR', opts).format(new Date(iso)) : ''
+  iso ? new Intl.DateTimeFormat(locale, opts).format(new Date(iso)) : ''

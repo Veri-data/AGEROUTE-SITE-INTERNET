@@ -4,16 +4,17 @@ import Icon from '../components/Icon'
 import Button from '../components/Button'
 import TaglineReveal from '../components/TaglineReveal'
 import { awareness, coverImages } from '../data/site'
+import { t } from '../i18n'
 
 export default function Sensibilisation() {
   return (
     <>
       <PageHeader
-        title="La route, un bien commun"
+        title={t('page.sensibilisation.title')}
         eyebrow="Sensibilisation"
         lead={awareness.lead}
         image={coverImages.sensibilisation}
-        crumbs={[{ label: 'Réseau routier', to: '/reseau' }]}
+        crumbs={[{ label: t('page.reseau.title'), to: '/reseau' }]}
       />
       <section className="section">
         <div className="container">

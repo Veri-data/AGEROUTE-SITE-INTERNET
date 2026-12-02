@@ -5,16 +5,17 @@ import Button from '../components/Button'
 import CountUp from '../components/CountUp'
 import SectionHead from '../components/SectionHead'
 import { conseils, coverImages } from '../data/site'
+import { t } from '../i18n'
 
 export default function Conseils() {
   return (
     <>
       <PageHeader
-        title="Prestations et conseils"
+        title={t('page.conseils.title')}
         eyebrow="AGEROUTE Conseils"
         lead={conseils.lead}
         image={coverImages.conseils}
-        crumbs={[{ label: 'L’agence', to: '/agence' }]}
+        crumbs={[{ label: t('nav.about'), to: '/agence' }]}
       />
       <section className="section">
         <div className="container split split--top">

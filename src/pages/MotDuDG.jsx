@@ -3,16 +3,17 @@ import Reveal from '../components/Reveal'
 import Icon from '../components/Icon'
 import Button from '../components/Button'
 import { director, coverImages } from '../data/site'
+import { t } from '../i18n'
 
 export default function MotDuDG() {
   return (
     <>
       <PageHeader
-        title="Mot du Directeur Général"
+        title={t('page.dg.title')}
         eyebrow={director.title}
         lead="Bâtir un réseau routier moderne, dense et durable, au service d’une Côte d’Ivoire solidaire."
         image={coverImages.agence}
-        crumbs={[{ label: 'L’agence', to: '/agence' }]}
+        crumbs={[{ label: t('nav.about'), to: '/agence' }]}
       />
       <section className="section">
         <div className="container letter">

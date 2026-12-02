@@ -3,8 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import Reveal from '../components/Reveal'
 import Icon from '../components/Icon'
+import ConsentGate from '../components/ConsentGate'
 import { company, coverImages, telHref, socials } from '../data/site'
-import { openMail } from '../lib/mail'
+import { submitForm, EMAIL_RE } from '../lib/forms'
+import { t } from '../i18n'
+
+const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT
 
 const subjects = [
   { id: 'info', label: 'Demande d’information' },
@@ -12,9 +16,8 @@ const subjects = [
   { id: 'reseau', label: 'Signaler un problème sur le réseau' },
   { id: 'conseils', label: 'AGEROUTE Conseils' },
   { id: 'presse', label: 'Presse et médias' },
+  { id: 'recherche', label: 'Recherche et partenariats universitaires' },
 ]
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 function validate(v) {
   const e = {}
@@ -63,7 +66,7 @@ export default function Contact() {
   })
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState(null)
 
   const set = (k) => (e) => {
     const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value
@@ -76,7 +79,7 @@ export default function Contact() {
     setErrors(validate(values))
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     const errs = validate(values)
     setErrors(errs)
@@ -87,18 +90,22 @@ export default function Contact() {
       return
     }
     const subject = subjects.find((s) => s.id === values.subject)?.label
-    openMail({
-      subject: `[Site web] ${subject}`,
-      lines: [
-        `Nom : ${values.name}`,
-        values.org && `Organisation : ${values.org}`,
-        `E-mail : ${values.email}`,
-        values.phone && `Téléphone : ${values.phone}`,
-        '',
-        values.message,
-      ],
+    const res = await submitForm({
+      endpoint: ENDPOINT,
+      payload: { ...values, subjectLabel: subject },
+      mail: {
+        subject: `[Site web] ${subject}`,
+        lines: [
+          `Nom : ${values.name}`,
+          values.org && `Organisation : ${values.org}`,
+          `E-mail : ${values.email}`,
+          values.phone && `Téléphone : ${values.phone}`,
+          '',
+          values.message,
+        ],
+      },
     })
-    setSent(true)
+    setSent(res.ok ? (res.viaMail ? 'mail' : 'sent') : 'error')
   }
 
   const err = (k) => (touched[k] ? errors[k] : undefined)
@@ -110,7 +117,7 @@ export default function Contact() {
   return (
     <>
       <PageHeader
-        title="Contactez‑nous"
+        title={t('page.contact.title')}
         eyebrow="Contact"
         lead="Une question sur un projet, un avis d’appel d’offres ou l’état d’une route ? Nos équipes vous répondent."
         image={coverImages.contact}
@@ -166,15 +173,24 @@ export default function Contact() {
           </aside>
 
           <Reveal className="contact__form-wrap" delay={0.1}>
-            {sent ? (
+            {sent === 'mail' || sent === 'sent' ? (
               <div className="success" role="status">
                 <Icon name="CheckCircle" size={56} weight="fill" />
-                <h2>Votre messagerie s’est ouverte</h2>
-                <p>
-                  Le message adressé à {company.email} est prêt. Il ne vous reste qu’à l’envoyer depuis votre logiciel de
-                  messagerie. Si rien ne s’est ouvert, écrivez‑nous directement à cette adresse.
-                </p>
-                <button type="button" className="btn btn--outline" onClick={() => setSent(false)}>
+                {sent === 'sent' ? (
+                  <>
+                    <h2>Votre message a bien été envoyé</h2>
+                    <p>Merci. Nos équipes vous répondront à l’adresse {values.email} dans les meilleurs délais.</p>
+                  </>
+                ) : (
+                  <>
+                    <h2>Votre messagerie s’est ouverte</h2>
+                    <p>
+                      Le message adressé à {company.email} est prêt. Il ne vous reste qu’à l’envoyer depuis votre logiciel
+                      de messagerie. Si rien ne s’est ouvert, écrivez‑nous directement à cette adresse.
+                    </p>
+                  </>
+                )}
+                <button type="button" className="btn btn--outline" onClick={() => setSent(null)}>
                   <span>Écrire un autre message</span>
                 </button>
               </div>
@@ -250,6 +266,11 @@ export default function Contact() {
                     </p>
                   )}
                 </div>
+                {sent === 'error' && (
+                  <p className="field__error" role="alert">
+                    <Icon name="Warning" size={16} weight="fill" /> L’envoi a échoué. Réessayez dans un instant ou écrivez‑nous à {company.email}.
+                  </p>
+                )}
                 <button type="submit" className="btn btn--primary">
                   <span>Envoyer le message</span>
                   <Icon name="ArrowRight" size={18} weight="bold" />
@@ -260,11 +281,13 @@ export default function Contact() {
         </div>
       </section>
       <section className="map" aria-label="Plan d’accès au siège">
-        <iframe
-          title="Plan d’accès au siège de l’AGEROUTE, Abidjan Plateau"
-          src="https://www.openstreetmap.org/export/embed.html?bbox=-4.0305%2C5.3150%2C-4.0075%2C5.3290&amp;layer=mapnik&amp;marker=5.3218%2C-4.0190"
-          loading="lazy"
-        />
+        <ConsentGate category="maps" className="map__gate">
+          <iframe
+            title="Plan d’accès au siège de l’AGEROUTE, Abidjan Plateau"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=-4.0305%2C5.3150%2C-4.0075%2C5.3290&amp;layer=mapnik&amp;marker=5.3218%2C-4.0190"
+            loading="lazy"
+          />
+        </ConsentGate>
       </section>
     </>
   )

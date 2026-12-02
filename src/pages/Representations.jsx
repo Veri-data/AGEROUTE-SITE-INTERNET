@@ -5,17 +5,18 @@ import Icon from '../components/Icon'
 import Button from '../components/Button'
 import Lightbox from '../components/Lightbox'
 import { representations, coverImages, company, telHref } from '../data/site'
+import { t } from '../i18n'
 
 export default function Representations() {
   const [open, setOpen] = useState(null)
   return (
     <>
       <PageHeader
-        title="Nos représentations"
+        title={t('page.representations.title')}
         eyebrow="Couverture nationale"
         lead={representations.lead}
         image={coverImages.reseau}
-        crumbs={[{ label: 'L’agence', to: '/agence' }]}
+        crumbs={[{ label: t('nav.about'), to: '/agence' }]}
       />
       <section className="section">
         <div className="container split split--top">

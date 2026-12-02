@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { heroSlides, heroVideo } from '../data/site'
 import { gsap, useMotion, MOTION_OK, EASE } from '../lib/gsap'
+import { useConsent } from '../lib/consent'
+import { t } from '../i18n'
 import Icon from './Icon'
 import Button from './Button'
 import HeroVideo from './HeroVideo'
 import { gallery } from '../data/img'
 
-// Fond vidéo : les textes tournent toutes les 3 s. Fond photo : une photo toutes les 4 s.
-const DURATION = heroVideo.enabled ? 8000 : 4000
 const pad = (n) => String(n).padStart(2, '0')
 
 /**
@@ -59,6 +59,11 @@ export default function HeroSlider() {
   const ref = useRef(null)
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const { allowed } = useConsent()
+  // La vidéo YouTube n'est chargée qu'avec le consentement « médias » ; sinon, diaporama photo.
+  const withVideo = heroVideo.enabled && allowed('media')
+  // Fond vidéo : les textes tournent toutes les 8 s. Fond photo : une photo toutes les 4 s.
+  const DURATION = withVideo ? 8000 : 4000
   const count = heroSlides.length
   const go = (step) => setIndex((i) => (i + step + count) % count)
 
@@ -66,7 +71,7 @@ export default function HeroSlider() {
     if (paused || !window.matchMedia(MOTION_OK).matches) return
     const id = setTimeout(() => setIndex((i) => (i + 1) % count), DURATION)
     return () => clearTimeout(id)
-  }, [index, paused, count])
+  }, [index, paused, count, DURATION])
 
   // Entrée du texte de la diapositive active
   useMotion(() => {
@@ -99,15 +104,15 @@ export default function HeroSlider() {
     <section
       className="hero on-dark"
       ref={ref}
-      aria-roledescription="carrousel"
-      aria-label="À la une"
+      aria-roledescription={t('hero.carousel')}
+      aria-label={t('hero.label')}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
       <div className="hero__media" aria-hidden="true">
-        {heroVideo.enabled ? (
+        {withVideo ? (
           <HeroVideo
             youtubeId={heroVideo.youtubeId}
             start={heroVideo.start}
@@ -120,7 +125,7 @@ export default function HeroSlider() {
       </div>
       <div className="hero__shade" />
 
-      <h1 className="sr-only">AGEROUTE, Agence de Gestion des Routes de Côte d’Ivoire</h1>
+      <h1 className="sr-only">{t('hero.h1')}</h1>
       <div className="container hero__stage">
         {heroSlides.map((s, i) => (
           <div
@@ -129,8 +134,8 @@ export default function HeroSlider() {
             className={`hero__slide${i === index ? ' is-active' : ''}`}
             aria-hidden={i !== index}
             role="group"
-            aria-roledescription="diapositive"
-            aria-label={`${i + 1} sur ${count}`}
+            aria-roledescription={t('hero.slide')}
+            aria-label={t('hero.of', { i: i + 1, n: count })}
           >
             <span className="eyebrow hero__fade">{s.eyebrow}</span>
             <h2 className="hero__title">
@@ -144,10 +149,10 @@ export default function HeroSlider() {
             <p className="hero__text hero__fade">{s.text}</p>
             <div className="hero__actions hero__fade">
               <Button to="/projets" tabIndex={i === index ? 0 : -1}>
-                Découvrir nos projets
+                {t('cta.projects')}
               </Button>
               <Button to="/agence" variant="ghost" tabIndex={i === index ? 0 : -1}>
-                L’agence
+                {t('cta.agency')}
               </Button>
             </div>
           </div>
@@ -155,14 +160,14 @@ export default function HeroSlider() {
       </div>
 
       <div className="container hero__bottom">
-        <div className="hero__nav" role="group" aria-label="Choisir une diapositive">
-          <button type="button" className="hero__arrow" onClick={() => go(-1)} aria-label="Diapositive précédente">
+        <div className="hero__nav" role="group" aria-label={t('hero.choose')}>
+          <button type="button" className="hero__arrow" onClick={() => go(-1)} aria-label={t('hero.prev')}>
             <Icon name="ArrowLeft" size={20} weight="bold" />
           </button>
           <p className="hero__count" aria-live="polite">
             <strong>{pad(index + 1)}</strong> <span>/ {pad(count)}</span>
           </p>
-          <button type="button" className="hero__arrow" onClick={() => go(1)} aria-label="Diapositive suivante">
+          <button type="button" className="hero__arrow" onClick={() => go(1)} aria-label={t('hero.next')}>
             <Icon name="ArrowRight" size={20} weight="bold" />
           </button>
           <ol className="hero__bars">
@@ -171,7 +176,7 @@ export default function HeroSlider() {
                 <button
                   type="button"
                   className={`hero__bar${i === index ? ' is-active' : ''}${paused ? ' is-paused' : ''}`}
-                  aria-label={`Diapositive ${i + 1} : ${s.title.join(' ')}`}
+                  aria-label={`${t('hero.slideN', { i: i + 1 })} : ${s.title.join(' ')}`}
                   aria-current={i === index}
                   onClick={() => setIndex(i)}
                 >

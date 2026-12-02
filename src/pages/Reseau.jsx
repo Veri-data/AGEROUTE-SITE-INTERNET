@@ -6,7 +6,9 @@ import Icon from '../components/Icon'
 import Button from '../components/Button'
 import Lightbox from '../components/Lightbox'
 import TwoTone from '../components/TwoTone'
+import NetworkMap from '../components/NetworkMap'
 import { network, coverImages, externalLinks } from '../data/site'
+import { t } from '../i18n'
 
 function DataTable({ caption, rows }) {
   return (
@@ -24,21 +26,36 @@ function DataTable({ caption, rows }) {
   )
 }
 
+function StateCard({ s, icon }) {
+  return (
+    <article className="state-card">
+      <span className="state-card__icon">
+        <Icon name={icon} size={32} weight="light" />
+      </span>
+      <h3>{s.title}</h3>
+      <p>{s.text}</p>
+      <ul className="checks">
+        {s.points.map((p) => (
+          <li key={p}>
+            <Icon name="CheckCircle" size={20} weight="fill" /> {p}
+          </li>
+        ))}
+      </ul>
+    </article>
+  )
+}
+
 export default function Reseau() {
   const [open, setOpen] = useState(null)
   const { state, signalisation: sig, bdr, programming: prog } = network
+  const inspections = prog.tasks.find((task) => task.label.startsWith('Inspections'))
 
   return (
     <>
-      <PageHeader
-        title="Le réseau routier ivoirien"
-        eyebrow="Gestion du réseau"
-        lead={network.lead}
-        image={coverImages.reseau}
-      />
+      <PageHeader title={t('page.reseau.title')} eyebrow={t('page.reseau.eyebrow')} lead={network.lead} image={coverImages.reseau} />
 
       {/* ---- Chiffres ---- */}
-      <section className="figures-band" aria-label="Le réseau en chiffres">
+      <section className="figures-band" aria-label={t('page.reseau.figures')}>
         <div className="container">
           <Reveal as="dl" className="figures-band__grid" stagger={0.06}>
             {network.figures.map((f) => (
@@ -69,13 +86,16 @@ export default function Reseau() {
               </p>
             </Reveal>
             <Reveal className="tables" delay={0.1}>
-              <DataTable caption="Routes bitumées : 7 500 km" rows={network.paved} />
-              <DataTable caption="Routes en terre : 74 500 km" rows={network.earth} />
               <DataTable caption="Ouvrages : 20 320 au total" rows={network.structures} />
             </Reveal>
             <p className="note">
               <Icon name="Info" size={18} /> {network.classification}
             </p>
+            <div className="btn-row">
+              <Button to="/reseau#carte" variant="dark" icon="MapTrifold">
+                {t('page.reseau.openMap')}
+              </Button>
+            </div>
           </div>
           <Reveal className="mapcard mapcard--sticky" delay={0.1}>
             <button type="button" className="mapcard__btn" onClick={() => setOpen(0)}>
@@ -94,34 +114,39 @@ export default function Reseau() {
         </div>
       </section>
 
-      {/* ---- État du réseau ---- */}
-      <section className="section section--paper" id="etat" aria-labelledby="etat-title">
+      {/* ---- Carte interactive ---- */}
+      <section className="section section--paper" id="carte" aria-labelledby="carte-title">
         <div className="container">
           <SectionHead
-            id="etat-title"
+            id="carte-title"
             layout="row"
-            eyebrow="État et évolution"
-            title={['Surveiller pour mieux', 'programmer l’entretien.']}
+            eyebrow={t('page.reseau.map.eyebrow')}
+            title={[t('page.reseau.map.title.1'), t('page.reseau.map.title.2')]}
+            intro={t('page.reseau.map.intro')}
+          />
+          <NetworkMap />
+        </div>
+      </section>
+
+      {/* ---- Routes revêtues ---- */}
+      <span id="etat" aria-hidden="true" />
+      <section className="section" id="routes-revetues" aria-labelledby="revetues-title">
+        <div className="container">
+          <SectionHead
+            id="revetues-title"
+            layout="row"
+            eyebrow="Routes revêtues"
+            title={['7 500 km de routes bitumées', 'à préserver et renforcer.']}
             intro="Les dégradations résultent du vieillissement des chaussées, des surcharges et d’un entretien périodique insuffisant. Les relevés guident nos priorités."
           />
-          <Reveal className="state-grid" stagger={0.1}>
-            {[state.earth, state.paved].map((s, i) => (
-              <article key={s.title} className="state-card">
-                <span className="state-card__icon">
-                  <Icon name={i === 0 ? 'Path' : 'RoadHorizon'} size={32} weight="light" />
-                </span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-                <ul className="checks">
-                  {s.points.map((p) => (
-                    <li key={p}>
-                      <Icon name="CheckCircle" size={20} weight="fill" /> {p}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </Reveal>
+          <div className="network-split">
+            <Reveal>
+              <StateCard s={state.paved} icon="RoadHorizon" />
+            </Reveal>
+            <Reveal className="tables" delay={0.1}>
+              <DataTable caption="Routes bitumées par classe : 7 500 km" rows={network.paved} />
+            </Reveal>
+          </div>
           <Reveal className="priorities">
             <table className="dtable">
               <caption>Axes revêtus prioritaires à renforcer</caption>
@@ -154,41 +179,74 @@ export default function Reseau() {
         </div>
       </section>
 
-      {/* ---- Programmation des travaux ---- */}
-      <section className="section" id="programmation" aria-labelledby="prog-title">
+      {/* ---- Routes en terre ---- */}
+      <section className="section section--paper" id="routes-en-terre" aria-labelledby="terre-title">
         <div className="container">
           <SectionHead
-            id="prog-title"
+            id="terre-title"
             layout="row"
-            eyebrow="Programmation des travaux"
-            title={['L’étude de gestion', 'du réseau.']}
-            intro={prog.text}
+            eyebrow="Routes en terre"
+            title={['74 500 km de routes et pistes', 'au cœur des territoires.']}
+            intro="Routes de desserte, pistes rurales et agricoles : le réseau en terre désenclave les villages et achemine les récoltes vers les marchés."
           />
-          <Reveal as="ul" className="tasks" stagger={0.04}>
-            {prog.tasks.map((t) => (
-              <li key={t.label} className="task">
-                <span className="task__value">
-                  {t.value}
-                  <small>{t.unit}</small>
-                </span>
-                <span className="task__label">{t.label}</span>
-              </li>
-            ))}
-          </Reveal>
-          <p className="note">
-            <Icon name="Info" size={18} /> {prog.extra}
-          </p>
+          <div className="network-split">
+            <Reveal>
+              <StateCard s={state.earth} icon="Path" />
+            </Reveal>
+            <Reveal className="tables" delay={0.1}>
+              <DataTable caption="Routes en terre par classe : 74 500 km" rows={network.earth} />
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* ---- Signalisation ---- */}
-      <section className="section section--paper" id="signalisation" aria-labelledby="sig-title">
+      {/* ---- Programmation des travaux ---- */}
+      <section className="section" id="programmation" aria-labelledby="prog-title">
+        <div className="container split">
+          <Reveal className="split__text">
+            <span className="eyebrow">Programmation des travaux</span>
+            <h2 id="prog-title">
+              <TwoTone title={['L’étude de gestion', 'du réseau.']} />
+            </h2>
+            <p>{prog.text}</p>
+            <p className="note">
+              <Icon name="Info" size={18} /> {prog.extra}
+            </p>
+          </Reveal>
+          <Reveal variant="clip" className="split__media media-badge">
+            <img src={prog.image} alt="Engins de terrassement sur un chantier de route en terre" loading="lazy" />
+            {inspections && (
+              <span className="media-badge__tag">
+                <strong>{inspections.value} km</strong>
+                d’inspections du réseau programmées
+              </span>
+            )}
+          </Reveal>
+        </div>
+        <div className="container">
+          <Reveal as="ul" className="tasks" stagger={0.04}>
+            {prog.tasks.map((task) => (
+              <li key={task.label} className="task">
+                <span className="task__value">
+                  {task.value}
+                  <small>{task.unit}</small>
+                </span>
+                <span className="task__label">{task.label}</span>
+              </li>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ---- Feux tricolores ---- */}
+      <span id="signalisation" aria-hidden="true" />
+      <section className="section section--paper" id="feux-tricolores" aria-labelledby="sig-title">
         <div className="container split">
           <Reveal variant="clip" className="split__media">
             <img src={sig.image} alt="Feux tricolores à un carrefour d’Abidjan" loading="lazy" />
           </Reveal>
           <Reveal className="split__text">
-            <span className="eyebrow">Signalisation routière</span>
+            <span className="eyebrow">Feux tricolores et signalisation</span>
             <h2 id="sig-title">
               <TwoTone title={['Des feux qui rythment', 'la ville.']} />
             </h2>
@@ -198,11 +256,11 @@ export default function Reseau() {
         </div>
         <div className="container">
           <Reveal as="ol" className="growth" stagger={0.08}>
-            {sig.timeline.map((t) => (
-              <li key={t.year}>
-                <span className="growth__value">{t.value}</span>
-                <span className="growth__label">{t.label}</span>
-                <span className="growth__year">{t.year}</span>
+            {sig.timeline.map((step) => (
+              <li key={step.year}>
+                <span className="growth__value">{step.value}</span>
+                <span className="growth__label">{step.label}</span>
+                <span className="growth__year">{step.year}</span>
               </li>
             ))}
           </Reveal>

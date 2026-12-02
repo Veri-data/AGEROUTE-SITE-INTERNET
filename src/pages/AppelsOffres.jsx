@@ -1,43 +1,53 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import Reveal from '../components/Reveal'
 import TenderList from '../components/TenderList'
 import Icon from '../components/Icon'
 import Button from '../components/Button'
+import Pagination from '../components/Pagination'
+import usePagination from '../lib/usePagination'
 import { tenders, tenderCategories, coverImages, company } from '../data/site'
-
-const norm = (s) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+import { normalize as norm } from '../lib/search'
+import { t } from '../i18n'
 
 export default function AppelsOffres() {
   const [params, setParams] = useSearchParams()
-  const [query, setQuery] = useState('')
+  const [query, setQueryState] = useState('')
+  const top = useRef(null)
   const raw = params.get('type') || 'all'
   const cat = tenderCategories.some((c) => c.id === raw) ? raw : 'all'
 
   const list = useMemo(() => {
-    const q = norm(query.trim())
+    const words = norm(query.trim()).split(/\s+/).filter(Boolean)
     return tenders
-      .filter((t) => cat === 'all' || t.cat === cat)
-      .filter((t) => !q || norm(`${t.title} ${t.text} ${t.ref}`).includes(q))
+      .filter((a) => cat === 'all' || a.cat === cat)
+      .filter((a) => words.every((w) => norm(`${a.title} ${a.text} ${a.ref}`).includes(w)))
       .sort((a, b) => (b.date || '0').localeCompare(a.date || '0'))
   }, [cat, query])
+  const pager = usePagination(list, 10)
 
   const setCat = (id) => {
     const next = new URLSearchParams(params)
     if (id === 'all') next.delete('type')
     else next.set('type', id)
+    next.delete('page')
     setParams(next, { replace: true, preventScrollReset: true })
+  }
+  // Une nouvelle recherche repart de la première page
+  const setQuery = (value) => {
+    setQueryState(value)
+    if (params.has('page')) {
+      const next = new URLSearchParams(params)
+      next.delete('page')
+      setParams(next, { replace: true, preventScrollReset: true })
+    }
   }
 
   return (
     <>
       <PageHeader
-        title="Appels d’offres"
+        title={t('page.ao.title')}
         eyebrow="Marchés publics"
         lead="Avis d’appel d’offres, manifestations d’intérêt, avis de passation et résultats publiés par l’AGEROUTE."
         image={coverImages.appels}
@@ -75,11 +85,14 @@ export default function AppelsOffres() {
                 ))}
               </div>
             </div>
-            <p className="results-count" aria-live="polite">
+            <p className="results-count" aria-live="polite" ref={top}>
               {list.length} avis {list.length > 1 ? 'trouvés' : 'trouvé'}
             </p>
             {list.length ? (
-              <TenderList items={list} />
+              <>
+                <TenderList key={pager.page} items={pager.items} />
+                <Pagination {...pager} anchorRef={top} />
+              </>
             ) : (
               <div className="empty">
                 <Icon name="MagnifyingGlass" size={48} weight="light" />
@@ -117,6 +130,26 @@ export default function AppelsOffres() {
                   {company.email}
                 </a>
               </div>
+            </Reveal>
+            <Reveal className="aside-card aside-card--navy on-dark" delay={0.15}>
+              <Icon name="BellRinging" size={32} weight="light" />
+              <h2>{t('tenders.alerts.title')}</h2>
+              <p>{t('tenders.alerts.text')}</p>
+              <div className="aside-card__links">
+                <Button to="/alertes?sujets=ao" size="sm" icon="BellRinging">
+                  {t('alerts.submit.full')}
+                </Button>
+                <a href="/rss/appels-d-offres.xml" className="link-arrow" target="_blank" rel="noopener">
+                  <Icon name="Rss" size={16} weight="bold" /> {t('rss.tenders')}
+                </a>
+              </div>
+            </Reveal>
+            <Reveal className="aside-card" delay={0.2}>
+              <h2>{t('tenders.archives.title')}</h2>
+              <p>{t('tenders.archives.text')}</p>
+              <Button to="/archives?type=avis" size="sm" variant="outline" icon="Archive">
+                {t('nav.archives')}
+              </Button>
             </Reveal>
           </aside>
         </div>

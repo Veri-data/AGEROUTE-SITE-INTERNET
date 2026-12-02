@@ -5,6 +5,7 @@ import NewsCard from '../components/NewsCard'
 import Icon from '../components/Icon'
 import NotFound from './NotFound'
 import { news, formatDate, socials } from '../data/site'
+import { t } from '../i18n'
 
 export default function ActualiteDetail() {
   const { slug } = useParams()
@@ -22,7 +23,7 @@ export default function ActualiteDetail() {
         title={item.title}
         eyebrow={`${item.tag} · ${formatDate(item.date)}`}
         image={item.image}
-        crumbs={[{ label: 'Actualités', to: '/actualites' }]}
+        crumbs={[{ label: t('page.actualites.title'), to: '/actualites' }]}
       />
       <section className="section">
         <div className="container article">

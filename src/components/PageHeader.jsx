@@ -2,14 +2,18 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Parallax from './Parallax'
 import SplitWords from './SplitWords'
+import Icon from './Icon'
 import usePageMeta from '../lib/usePageMeta'
 import { gsap, useMotion, EASE } from '../lib/gsap'
+import { t, lang } from '../i18n'
 
 /**
  * En-tête des pages internes : photo pleine largeur voilée de bleu nuit,
  * fil d'Ariane, titre entrant mot par mot, chapeau.
+ * `translated` : le contenu de la page existe dans la langue affichée
+ * (sinon, la version anglaise signale que le contenu reste en français).
  */
-export default function PageHeader({ title, eyebrow, lead, image, crumbs = [] }) {
+export default function PageHeader({ title, eyebrow, lead, image, crumbs = [], translated = false }) {
   usePageMeta(title, lead)
   const ref = useRef(null)
 
@@ -31,10 +35,10 @@ export default function PageHeader({ title, eyebrow, lead, image, crumbs = [] })
       {image && <Parallax image={image} className="page-hero__media" priority />}
       <div className="page-hero__shade" />
       <div className="container page-hero__inner">
-        <nav aria-label="Fil d’Ariane" className="crumbs page-hero__fade">
+        <nav aria-label={t('a11y.breadcrumb')} className="crumbs page-hero__fade">
           <ol>
             <li>
-              <Link to="/">Accueil</Link>
+              <Link to="/">{t('nav.home')}</Link>
             </li>
             {crumbs.map((c) => (
               <li key={c.label}>{c.to ? <Link to={c.to}>{c.label}</Link> : <span>{c.label}</span>}</li>
@@ -46,7 +50,16 @@ export default function PageHeader({ title, eyebrow, lead, image, crumbs = [] })
         <h1>
           <SplitWords text={title} />
         </h1>
-        {lead && <p className="page-hero__lead page-hero__fade">{lead}</p>}
+        {lead && (
+          <p className="page-hero__lead page-hero__fade" lang={lang === 'en' && !translated ? 'fr' : undefined}>
+            {lead}
+          </p>
+        )}
+        {lang === 'en' && !translated && (
+          <p className="lang-notice page-hero__fade">
+            <Icon name="Translate" size={18} /> {t('lang.notice')}
+          </p>
+        )}
       </div>
       <span className="page-hero__stripe" aria-hidden="true" />
     </header>

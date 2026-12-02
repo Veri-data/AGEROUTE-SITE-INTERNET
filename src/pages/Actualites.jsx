@@ -1,10 +1,17 @@
+import { useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import Reveal from '../components/Reveal'
 import NewsCard from '../components/NewsCard'
 import Icon from '../components/Icon'
 import Button from '../components/Button'
-import { news, newsCategories, videos, events, coverImages, externalLinks, formatDate } from '../data/site'
+import Pagination from '../components/Pagination'
+import usePagination from '../lib/usePagination'
+import { news, newsCategories, videos, events, coverImages, formatDate } from '../data/site'
+import { t } from '../i18n'
+
+/** Chaque page : un article à la une suivi d'une grille de neuf. */
+const PER_PAGE = 10
 
 export default function Actualites() {
   const [params, setParams] = useSearchParams()
@@ -12,26 +19,29 @@ export default function Actualites() {
   const cat = newsCategories.some((c) => c.id === raw) ? raw : 'all'
   const sorted = [...news].sort((a, b) => b.date.localeCompare(a.date))
   const list = sorted.filter((n) => cat === 'all' || n.cat === cat)
-  const [lead, ...rest] = list
+  const pager = usePagination(list, PER_PAGE)
+  const top = useRef(null)
+  const [lead, ...rest] = pager.items
 
   const setCat = (id) => {
     const next = new URLSearchParams(params)
     if (id === 'all') next.delete('filtre')
     else next.set('filtre', id)
+    next.delete('page')
     setParams(next, { replace: true, preventScrollReset: true })
   }
 
   return (
     <>
       <PageHeader
-        title="Actualités"
-        eyebrow="Médias"
+        title={t('page.actualites.title')}
+        eyebrow={t('nav.media')}
         lead="Chantiers, inaugurations, gouvernance et vie de l’entreprise : l’actualité de l’AGEROUTE."
         image={coverImages.actualites}
       />
       <section className="section">
         <div className="container">
-          <div className="tabs" role="group" aria-label="Filtrer les actualités">
+          <div className="tabs" role="group" aria-label="Filtrer les actualités" ref={top}>
             {newsCategories.map((c) => (
               <button
                 key={c.id}
@@ -46,7 +56,7 @@ export default function Actualites() {
           </div>
 
           {lead && (
-            <Reveal key={`lead-${cat}`}>
+            <Reveal key={`lead-${cat}-${pager.page}`}>
               <Link to={`/actualites/${lead.slug}`} className="feature">
                 <div className="feature__media">
                   <img src={lead.image} alt="" />
@@ -66,12 +76,14 @@ export default function Actualites() {
           )}
 
           {rest.length > 0 && (
-            <Reveal key={cat} className="news-grid news-grid--spaced" stagger={0.06}>
+            <Reveal key={`${cat}-${pager.page}`} className="news-grid news-grid--spaced" stagger={0.06}>
               {rest.map((n) => (
                 <NewsCard key={n.slug} item={n} headingLevel="h2" />
               ))}
             </Reveal>
           )}
+
+          <Pagination {...pager} anchorRef={top} />
 
           {!lead && (
             <div className="empty">
@@ -111,31 +123,24 @@ export default function Actualites() {
         </div>
       </section>
 
-      <section className="section section--navy on-dark" id="videos" aria-labelledby="videos-title">
-        <div className="container">
-          <div className="row-head">
-            <div>
-              <span className="eyebrow">Vidéos</span>
-              <h2 id="videos-title">AGEROUTE Impact et reportages</h2>
-            </div>
-            <Button href={externalLinks.youtube} icon="YoutubeLogo">
-              Notre chaîne YouTube
+      <section className="section section--navy on-dark" aria-labelledby="media-teaser-title">
+        <div className="container media-teaser">
+          <div>
+            <span className="eyebrow">{t('nav.media')}</span>
+            <h2 id="media-teaser-title">{t('page.actualites.teaser.title')}</h2>
+            <p>{t('page.actualites.teaser.text', { n: videos.length })}</p>
+          </div>
+          <div className="btn-row">
+            <Button to="/mediatheque" icon="Images">
+              {t('page.mediatheque.title')}
+            </Button>
+            <Button to="/alertes?sujets=actualites" variant="ghost" icon="BellRinging">
+              {t('alerts.submit.full')}
+            </Button>
+            <Button to="/archives?type=actualite" variant="ghost" icon="Archive">
+              {t('nav.archives')}
             </Button>
           </div>
-          <Reveal as="ul" className="video-grid" stagger={0.06}>
-            {videos.map((v) => (
-              <li key={v.url}>
-                <a href={v.url} target="_blank" rel="noopener noreferrer" className="video-card">
-                  <span className="video-card__play">
-                    <Icon name="Play" size={22} weight="fill" />
-                  </span>
-                  <span className="video-card__tag">{v.tag}</span>
-                  <span className="video-card__title">{v.title}</span>
-                  <span className="sr-only">(nouvel onglet)</span>
-                </a>
-              </li>
-            ))}
-          </Reveal>
         </div>
       </section>
     </>

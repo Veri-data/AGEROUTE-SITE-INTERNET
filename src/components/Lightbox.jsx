@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Icon from './Icon'
+import { t } from '../i18n'
 
 /**
  * Visionneuse d'images accessible : Échap ferme, flèches pour naviguer,
@@ -40,7 +41,7 @@ export default function Lightbox({ items, index, onClose, onChange }) {
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={item.cap} onClick={onClose}>
       <button ref={closeRef} type="button" className="lightbox__btn lightbox__close" onClick={onClose}>
         <Icon name="X" size={24} weight="bold" />
-        <span className="sr-only">Fermer</span>
+        <span className="sr-only">{t('modal.close')}</span>
       </button>
       {many && (
         <>
@@ -53,7 +54,7 @@ export default function Lightbox({ items, index, onClose, onChange }) {
             }}
           >
             <Icon name="CaretLeft" size={24} weight="bold" />
-            <span className="sr-only">Image précédente</span>
+            <span className="sr-only">{t('gallery.prev')}</span>
           </button>
           <button
             type="button"
@@ -64,7 +65,7 @@ export default function Lightbox({ items, index, onClose, onChange }) {
             }}
           >
             <Icon name="CaretRight" size={24} weight="bold" />
-            <span className="sr-only">Image suivante</span>
+            <span className="sr-only">{t('gallery.next')}</span>
           </button>
         </>
       )}

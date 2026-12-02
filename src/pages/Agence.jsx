@@ -8,6 +8,7 @@ import Button from '../components/Button'
 import TwoTone from '../components/TwoTone'
 import { gsap, useMotion } from '../lib/gsap'
 import { agency, missions, qhse, about, coverImages, director, externalLinks } from '../data/site'
+import { t } from '../i18n'
 
 function Timeline({ items }) {
   const ref = useRef(null)
@@ -43,6 +44,7 @@ function Timeline({ items }) {
 }
 
 const subPages = [
+  { to: '/agence/organisation', icon: 'TreeStructure', title: 'Organisation', text: 'Tutelles, Conseil d’Administration et Direction Générale.' },
   { to: '/agence/mot-du-directeur-general', icon: 'Quotes', title: 'Mot du Directeur Général', text: 'La profession de foi de M. Fabrice Coulibaly.' },
   { to: '/agence/representations', icon: 'MapTrifold', title: 'Nos représentations', text: 'Sept directions territoriales au plus près du réseau.' },
   { to: '/agence/conseils', icon: 'Handshake', title: 'AGEROUTE Conseils', text: 'Notre expertise au service des États africains.' },
@@ -52,10 +54,11 @@ export default function Agence() {
   return (
     <>
       <PageHeader
-        title="L’agence"
+        title={t('page.agence.title')}
         eyebrow="Agence de Gestion des Routes"
         lead={agency.lead}
         image={coverImages.agence}
+        crumbs={[{ label: t('nav.about') }]}
       />
 
       {/* ---- Statut ---- */}
@@ -72,14 +75,14 @@ export default function Agence() {
             <p>{agency.extra}</p>
           </Reveal>
           <Reveal as="ul" className="facts" stagger={0.1}>
-            {agency.tutelles.map((t) => (
-              <li key={t.label} className="fact">
+            {agency.tutelles.map((tu) => (
+              <li key={tu.label} className="fact">
                 <span className="fact__icon">
-                  <Icon name={t.icon} size={28} weight="light" />
+                  <Icon name={tu.icon} size={28} weight="light" />
                 </span>
                 <span>
-                  <span className="fact__label">{t.label}</span>
-                  <span className="fact__value">{t.value}</span>
+                  <span className="fact__label">{tu.label}</span>
+                  <span className="fact__value">{tu.value}</span>
                 </span>
               </li>
             ))}

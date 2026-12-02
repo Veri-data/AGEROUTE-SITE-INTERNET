@@ -1,19 +1,48 @@
 import { img, gallery } from './img'
+import { projectCoords } from './geo'
 
 const SRC = 'https://ageroute.ci/'
 
-export const projectCategories = [
-  { id: 'all', label: 'Tous les projets' },
-  { id: 'realisations', label: 'Réalisations' },
-  { id: 'ponts', label: 'Ponts' },
-  { id: 'echangeurs', label: 'Échangeurs' },
-  { id: 'routes', label: 'Routes et autoroutes' },
+/** Type d'ouvrage (filtre « type »). */
+export const projectTypes = {
+  ponts: { fr: 'Pont', en: 'Bridge' },
+  echangeurs: { fr: 'Échangeur', en: 'Interchange' },
+  routes: { fr: 'Route', en: 'Road' },
+  voirie: { fr: 'Voirie urbaine', en: 'Urban road' },
+}
+
+/** Familles de réalisations du cahier des charges : Routes, Ouvrages, Voirie. */
+export const projectFamilies = [
+  { id: 'routes', label: { fr: 'Routes', en: 'Roads' }, types: ['routes'], icon: 'RoadHorizon' },
+  { id: 'ouvrages', label: { fr: 'Ouvrages', en: 'Structures' }, types: ['ponts', 'echangeurs'], icon: 'Bridge' },
+  { id: 'voirie', label: { fr: 'Voirie', en: 'Urban roads' }, types: ['voirie'], icon: 'Buildings' },
 ]
 
-export const projectTypes = {
-  ponts: 'Pont',
-  echangeurs: 'Échangeur',
-  routes: 'Route',
+/** Statut d'avancement (filtre « statut »). */
+export const projectStatuses = [
+  { id: 'etudes', label: { fr: 'Études et passation', en: 'Studies and procurement' } },
+  { id: 'preparation', label: { fr: 'Démarrage des travaux', en: 'Works start-up' } },
+  { id: 'travaux', label: { fr: 'Travaux en cours', en: 'Works in progress' } },
+  { id: 'livre', label: { fr: 'Livré', en: 'Completed' } },
+]
+
+const fact = (p, re) => p.facts.find((f) => re.test(f.label))
+
+/** Statut déduit de `done` et de la ligne « Statut » de la fiche. */
+const statusOf = (p) => {
+  if (p.done) return 'livre'
+  const s = fact(p, /^statut$/i)?.value || ''
+  if (/passation|étude/i.test(s)) return 'etudes'
+  if (/préparation|démarrage/i.test(s)) return 'preparation'
+  return 'travaux'
+}
+
+/** Dernier taux d'avancement publié (« 96 % en novembre 2022 »), s'il existe. */
+const progressOf = (p) => {
+  const f = fact(p, /dernier point publié|avancement/i)
+  const m = f?.value.match(/(\d+(?:,\d+)?)\s*%/)
+  if (!m) return null
+  return { value: Math.min(100, parseFloat(m[1].replace(',', '.'))), label: f.value }
 }
 
 /** Première photo de galerie disponible, sinon image de repli. */
@@ -32,6 +61,7 @@ const list = [
     cat: 'ponts',
     done: true,
     location: 'Abidjan, de Riviera à Marcory',
+    regions: ['District d’Abidjan'],
     year: '2014',
     image: img('real-103.jpg', 'slide-pont-hkb.jpg'),
     cover: img('slide-pont-hkb.jpg'),
@@ -61,6 +91,7 @@ const list = [
     cat: 'ponts',
     done: true,
     location: 'Jacqueville',
+    regions: ['Grands‑Ponts'],
     year: '2015',
     image: img('real-102.jpg', 'slide-pont-jacqueville.jpg'),
     cover: img('slide-pont-jacqueville.jpg'),
@@ -89,6 +120,7 @@ const list = [
     cat: 'ponts',
     done: true,
     location: 'Bouaflé, Marahoué',
+    regions: ['Marahoué'],
     year: '2015',
     image: img('real-100.jpg'),
     gallery: 100,
@@ -114,6 +146,7 @@ const list = [
     cat: 'ponts',
     done: true,
     location: 'Aniassué, Indénié‑Djuablin',
+    regions: ['Indénié‑Djuablin'],
     year: '2024',
     image: cover(540, 'travaux-reseau.jpg'),
     gallery: 540,
@@ -137,6 +170,7 @@ const list = [
     cat: 'ponts',
     done: true,
     location: 'Guiglo, Cavally',
+    regions: ['Cavally'],
     year: '2023',
     image: cover(510, 'travaux.jpg'),
     gallery: 510,
@@ -161,6 +195,7 @@ const list = [
     cat: 'ponts',
     done: false,
     location: 'Axe Tiébissou, Bouaké',
+    regions: ['Bélier', 'Gbêkê'],
     year: '2022',
     image: img('art-414.jpg'),
     gallery: 414,
@@ -185,6 +220,7 @@ const list = [
     cat: 'echangeurs',
     done: true,
     location: 'Abidjan, Marcory',
+    regions: ['District d’Abidjan'],
     year: '2014',
     image: img('real-82.jpg'),
     gallery: 82,
@@ -212,6 +248,7 @@ const list = [
     cat: 'echangeurs',
     done: true,
     location: 'Abidjan, Port‑Bouët',
+    regions: ['District d’Abidjan'],
     year: '2025',
     image: cover(623, 'art-621.jpg'),
     gallery: 623,
@@ -237,6 +274,7 @@ const list = [
     cat: 'echangeurs',
     done: true,
     location: 'Abidjan, Cocody',
+    regions: ['District d’Abidjan'],
     year: null,
     image: img('real-81.jpg'),
     gallery: 81,
@@ -262,6 +300,7 @@ const list = [
     cat: 'echangeurs',
     done: false,
     location: 'Abidjan, Cocody',
+    regions: ['District d’Abidjan'],
     year: '2024',
     image: cover(536, 'real-81.jpg'),
     gallery: 536,
@@ -283,6 +322,7 @@ const list = [
     cat: 'echangeurs',
     done: false,
     location: 'Abidjan, Abobo',
+    regions: ['District d’Abidjan'],
     year: '2026',
     image: cover(685, 'art-637.jpg'),
     gallery: 685,
@@ -305,6 +345,7 @@ const list = [
     cat: 'echangeurs',
     done: false,
     location: 'Abidjan, Abobo',
+    regions: ['District d’Abidjan'],
     year: '2021',
     image: img('art-637.jpg'),
     excerpt: 'Démarrés en août 2021, les travaux transforment l’un des carrefours les plus fréquentés d’Abobo.',
@@ -327,6 +368,7 @@ const list = [
     cat: 'routes',
     done: true,
     location: 'Abidjan, Grand‑Bassam',
+    regions: ['District d’Abidjan', 'Sud‑Comoé'],
     year: '2015',
     image: img('real-98.jpg', 'slide-autoroute-bassam.jpg'),
     cover: img('slide-autoroute-bassam.jpg'),
@@ -354,6 +396,7 @@ const list = [
     cat: 'routes',
     done: true,
     location: 'Singrobo, Yamoussoukro',
+    regions: ['Agnéby‑Tiassa', 'Bélier', 'District de Yamoussoukro'],
     year: '2013',
     image: img('real-94.jpg'),
     gallery: 94,
@@ -375,9 +418,10 @@ const list = [
     slug: 'voie-express-abobo-anyama',
     title: 'Voie express Mohammed VI',
     subtitle: 'Route Abobo, Anyama',
-    cat: 'routes',
+    cat: 'voirie',
     done: true,
     location: 'Abobo, Anyama',
+    regions: ['District d’Abidjan'],
     year: '2015',
     image: img('real-99.jpg'),
     gallery: 99,
@@ -402,6 +446,7 @@ const list = [
     cat: 'routes',
     done: true,
     location: 'Indénié‑Djuablin',
+    regions: ['Indénié‑Djuablin'],
     year: '2016',
     image: img('real-96.jpg'),
     gallery: 96,
@@ -428,6 +473,7 @@ const list = [
     cat: 'routes',
     done: true,
     location: 'Bagoué',
+    regions: ['Bagoué'],
     year: '2016',
     image: img('real-80.jpg'),
     gallery: 80,
@@ -450,9 +496,10 @@ const list = [
     slug: 'prolongement-boulevard-germain-koffi-gadeau',
     title: 'Prolongement du boulevard Germain Koffi Gadeau',
     subtitle: 'Vers Bingerville',
-    cat: 'routes',
+    cat: 'voirie',
     done: false,
     location: 'Abidjan, Bingerville',
+    regions: ['District d’Abidjan'],
     year: '2024',
     image: img('art-684.jpg'),
     gallery: 684,
@@ -475,6 +522,7 @@ const list = [
     cat: 'routes',
     done: false,
     location: 'Région du Hambol',
+    regions: ['Hambol'],
     year: '2026',
     image: img('art-687.jpg', 'travaux.jpg'),
     excerpt: '81 km de route renforcés et 10 km de voiries entre Katiola, Timbé, Boniérédougou et Dabakala.',
@@ -492,9 +540,10 @@ const list = [
     slug: 'voirie-de-sakassou',
     title: 'Voirie urbaine de Sakassou',
     subtitle: 'Aménagement et bitumage',
-    cat: 'routes',
+    cat: 'voirie',
     done: false,
     location: 'Sakassou, Gbêkê',
+    regions: ['Gbêkê'],
     year: '2025',
     image: cover(631, 'travaux.jpg'),
     gallery: 631,
@@ -516,6 +565,7 @@ const list = [
     cat: 'routes',
     done: false,
     location: 'Ahorosso, Moronou',
+    regions: ['Moronou'],
     year: '2025',
     image: img('art-625.jpg'),
     gallery: 625,
@@ -538,6 +588,7 @@ const list = [
     cat: 'routes',
     done: false,
     location: 'Poro',
+    regions: ['Poro'],
     year: '2025',
     image: img('real-94.jpg'),
     excerpt: 'Deux nouvelles sections de 15 km et 16,5 km pour prolonger l’autoroute du Nord.',
@@ -559,6 +610,7 @@ const list = [
     cat: 'ponts',
     done: true,
     location: 'Béoumi, Kounahiri',
+    regions: ['Gbêkê', 'Béré'],
     year: null,
     image: img('m-78.jpg'),
     excerpt: 'Deux ponts et 32 km de route aménagée entre Béoumi et Kounahiri.',
@@ -582,6 +634,7 @@ const list = [
     cat: 'ponts',
     done: true,
     location: 'Région du Hambol',
+    regions: ['Hambol'],
     year: null,
     image: img('m-79.jpg'),
     excerpt: 'Un pont qui relie l’Est au Centre du pays et fait gagner 600 km sur l’ancien parcours.',
@@ -603,6 +656,7 @@ const list = [
     cat: 'ponts',
     done: true,
     location: 'Abidjan',
+    regions: ['District d’Abidjan'],
     year: '2023',
     image: img('m-339.jpg'),
     excerpt: 'Un ouvrage majeur pour la sortie nord d’Abidjan, entre Yopougon et le Plateau.',
@@ -623,6 +677,7 @@ const list = [
     cat: 'ponts',
     done: false,
     location: 'Divo, Lôh‑Djiboua',
+    regions: ['Lôh‑Djiboua'],
     year: '2022',
     image: img('m-320.jpg'),
     excerpt: 'Un pont à tablier mixte de 90 m sur la rivière Boubo, dans le département de Divo.',
@@ -644,6 +699,7 @@ const list = [
     cat: 'ponts',
     done: false,
     location: 'Agboville, Agnéby‑Tiassa',
+    regions: ['Agnéby‑Tiassa'],
     year: '2020',
     image: img('travaux-reseau.jpg'),
     excerpt: 'Un pont de 102,6 m pour relier Daingbé et Kassigué, zones de forte production agricole.',
@@ -665,6 +721,7 @@ const list = [
     cat: 'echangeurs',
     done: false,
     location: 'Abidjan',
+    regions: ['District d’Abidjan'],
     year: '2021',
     image: img('m-342.jpg'),
     excerpt: 'Après l’inauguration de la phase 1 en décembre 2019, la phase 2 a démarré en mars 2021.',
@@ -686,6 +743,7 @@ const list = [
     cat: 'echangeurs',
     done: false,
     location: 'Abidjan, Cocody',
+    regions: ['District d’Abidjan'],
     year: '2026',
     image: img('m-694.jpg'),
     excerpt: 'Rampes d’accès et pose des équipements : les travaux avancent bien.',
@@ -706,6 +764,7 @@ const list = [
     cat: 'echangeurs',
     done: false,
     location: 'Bingerville',
+    regions: ['District d’Abidjan'],
     year: '2026',
     image: img('m-689.jpg', 'art-684.jpg'),
     excerpt: 'Démarrage des travaux en 2026, après une séance d’information des populations.',
@@ -726,6 +785,7 @@ const list = [
     cat: 'routes',
     done: false,
     location: 'Abidjan',
+    regions: ['District d’Abidjan'],
     year: '2026',
     image: img('travaux.jpg'),
     excerpt: 'Le contournement d’Abidjan avance : le Ministre a visité les sections 2 et 3 en février 2026.',
@@ -746,6 +806,7 @@ const list = [
     cat: 'routes',
     done: false,
     location: 'Agnéby‑Tiassa',
+    regions: ['Agnéby‑Tiassa'],
     year: '2022',
     image: img('m-464.jpg'),
     excerpt: '50,5 km renforcés dans le cadre du PND, qui vise 4 500 km de routes revêtues.',
@@ -767,6 +828,7 @@ const list = [
     cat: 'routes',
     done: false,
     location: 'Aboisso, Sud‑Comoé',
+    regions: ['Sud‑Comoé'],
     year: '2022',
     image: img('m-462.jpg'),
     excerpt: '33,5 km de route nouvelle dans le département d’Aboisso.',
@@ -784,9 +846,10 @@ const list = [
     slug: 'traversee-de-bouake',
     title: 'Traversée sud‑nord de Bouaké',
     subtitle: 'Renforcement de la voirie',
-    cat: 'routes',
+    cat: 'voirie',
     done: false,
     location: 'Bouaké, Gbêkê',
+    regions: ['Gbêkê'],
     year: '2022',
     image: img('m-426.jpg'),
     excerpt: 'La capitale du Gbêkê arbore un visage neuf grâce au renforcement de sa traversée.',
@@ -807,6 +870,7 @@ const list = [
     cat: 'routes',
     done: true,
     location: 'Worodougou, Béré',
+    regions: ['Worodougou', 'Béré'],
     year: '2023',
     image: img('real-80.jpg'),
     excerpt: 'Un axe autrefois impraticable, aujourd’hui bitumé sur plus de 55,5 km.',
@@ -821,4 +885,16 @@ const list = [
   },
 ]
 
-export const projects = list.map((p) => ({ ...p, photos: p.gallery ? gallery(p.gallery) : [] }))
+export const projects = list.map((p) => ({
+  ...p,
+  photos: p.gallery ? gallery(p.gallery) : [],
+  status: statusOf(p),
+  progress: progressOf(p),
+  coords: projectCoords[p.slug] || null,
+}))
+
+const byLabel = (a, b) => a.localeCompare(b, 'fr')
+
+/** Régions et années présentes dans les fiches (listes des filtres). */
+export const projectRegions = [...new Set(projects.flatMap((p) => p.regions))].sort(byLabel)
+export const projectYears = [...new Set(projects.map((p) => p.year).filter(Boolean))].sort((a, b) => b - a)
