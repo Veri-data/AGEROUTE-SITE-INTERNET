@@ -1,0 +1,197 @@
+/* =========================================================================
+   Animations au défilement (classe `js-anim` posée seulement si le visiteur
+   accepte le mouvement ; `is-in` ajoutée à l'entrée dans l'écran)
+   ========================================================================= */
+
+/* ---- Trait des surtitres qui se dessine ---- */
+.js-anim .eyebrow::before {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 900ms var(--ease) 150ms;
+}
+.js-anim .eyebrow.is-in::before {
+  transform: scaleX(1);
+}
+.js-anim .section-head--center .eyebrow::after {
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 900ms var(--ease) 150ms;
+}
+.js-anim .section-head--center .eyebrow.is-in::after {
+  transform: scaleX(1);
+}
+
+/* ---- Photos dévoilées par un volet orange, puis léger dézoom ---- */
+.feature__media,
+.detail__figure,
+.split__media {
+  position: relative;
+  overflow: hidden;
+}
+.js-anim .pcard__media::after,
+.js-anim .ncard__media::after,
+.js-anim .feature__media::after,
+.js-anim .detail__figure::after,
+.js-anim .split__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--orange);
+  transform-origin: right;
+  transition: transform 1000ms cubic-bezier(0.77, 0, 0.18, 1);
+  pointer-events: none;
+}
+.js-anim .is-in::after {
+  transform: scaleX(0);
+}
+.js-anim .pcard__media:not(.is-in) img,
+.js-anim .ncard__media:not(.is-in) img,
+.js-anim .feature__media:not(.is-in) img,
+.js-anim .detail__figure:not(.is-in) img,
+.js-anim .split__media:not(.is-in) img {
+  transform: scale(1.18);
+}
+.js-anim .pcard__media img,
+.js-anim .ncard__media img,
+.js-anim .feature__media img,
+.js-anim .detail__figure img,
+.js-anim .split__media img {
+  transition: transform 1600ms var(--ease) 200ms;
+}
+.pcard__status,
+.ncard__date {
+  z-index: 3;
+}
+.js-anim .pcard__status,
+.js-anim .ncard__date {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 500ms var(--ease) 700ms,
+    transform 700ms var(--ease) 700ms;
+}
+.js-anim .is-in .pcard__status,
+.js-anim .is-in .ncard__date {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- Icônes des chiffres clés qui « sautent » à leur arrivée ---- */
+.js-anim .figure svg {
+  opacity: 0;
+  transform: scale(0.4) rotate(-25deg);
+  transition:
+    opacity 500ms var(--ease),
+    transform 900ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.js-anim .figure.is-in svg {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- Pastilles d'icônes des missions ---- */
+.js-anim .mission__icon {
+  transform: scale(0.6);
+  transition:
+    transform 900ms cubic-bezier(0.34, 1.56, 0.64, 1) 200ms,
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+.js-anim .mission__icon.is-in {
+  transform: none;
+}
+.mission__link:hover .mission__icon svg {
+  animation: wiggle 700ms var(--ease);
+}
+@keyframes wiggle {
+  0% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-12deg) scale(1.1);
+  }
+  60% {
+    transform: rotate(8deg) scale(1.05);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+/* ---- Numéros d'étapes qui glissent ---- */
+.js-anim .step__num {
+  opacity: 0;
+  transform: translateX(-24px);
+  transition:
+    opacity 600ms var(--ease),
+    transform 900ms var(--ease);
+}
+.js-anim .step__num.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- Ligne de chaussée qui défile (bandeau des chiffres) ---- */
+.figures {
+  position: relative;
+  overflow: hidden;
+}
+.road-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--s-300);
+  height: 4px;
+  overflow: hidden;
+  opacity: 0.5;
+}
+.road-line::before {
+  content: '';
+  position: absolute;
+  inset: 0 -96px 0 0;
+  background: repeating-linear-gradient(90deg, var(--orange) 0 48px, transparent 48px 96px);
+  animation: road 3s linear infinite;
+}
+
+/* ---- Changement d'onglet en fondu ---- */
+.fade-swap {
+  animation: fade-swap 600ms var(--ease);
+}
+@keyframes fade-swap {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ---- Lent zoom des en-têtes de pages internes ---- */
+.page-hero__media .parallax__img {
+  animation: hero-zoom 12s var(--ease) both;
+}
+@keyframes hero-zoom {
+  from {
+    scale: 1.15;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+/* ---- Flottement doux (badges) ---- */
+.bob {
+  animation: bob 5s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+@keyframes bob {
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .road-line::before,
+  .page-hero__media .parallax__img,
+  .bob {
+    animation: none;
+  }
+}
